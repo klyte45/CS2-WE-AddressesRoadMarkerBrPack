@@ -351,3 +351,4 @@ MigrationBackup/
 
 *.pid
 *.drawio.bkp
+/AddressesRoadMarkerBrPack/Properties/PublishConfiguration.xml

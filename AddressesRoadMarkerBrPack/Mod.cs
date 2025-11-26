@@ -1,6 +1,7 @@
 ﻿using BridgeAdr;
 using BridgeWE;
 using Colossal;
+using Colossal.Core;
 using Colossal.IO.AssetDatabase;
 using Colossal.Localization;
 using Colossal.Logging;
@@ -29,8 +30,8 @@ namespace WE_ARMBRP
             if (GameManager.instance.modManager.TryGetExecutableAsset(this, out var asset))
                 log.Info($"Current mod asset at {asset.path}");
 
-            GameManager.instance.RegisterUpdater(DoWhenLoaded);
-            GameManager.instance.RegisterUpdater(LoadLocales);
+            MainThreadDispatcher.RegisterUpdater(DoWhenLoaded);
+            MainThreadDispatcher.RegisterUpdater(LoadLocales);
         }
 
         private void DoWhenLoaded()
@@ -79,7 +80,7 @@ namespace WE_ARMBRP
 
         private void DoPatch(string assemblyName, List<(Type, string)> typesToPatch)
         {
-            var weAsset = AssetDatabase.global.GetAsset(SearchFilter<ExecutableAsset>.ByCondition(asset => asset.isEnabled && asset.isLoaded && asset.name.Equals(assemblyName)));
+            var weAsset = AssetDatabase.global.GetAsset(SearchFilter<ExecutableAsset>.ByCondition(asset => asset.isLoaded && asset.name.Equals(assemblyName)));
             if (weAsset?.assembly is null)
             {
                 throw new Exception($"The module {GetType().Name} requires the mod with dll named '{assemblyName}' to work!");
