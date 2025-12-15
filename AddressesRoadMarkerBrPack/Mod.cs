@@ -32,13 +32,17 @@ namespace WE_ARMBRP
 
             MainThreadDispatcher.RegisterUpdater(DoWhenLoaded);
             MainThreadDispatcher.RegisterUpdater(LoadLocales);
+            (AssetDatabase<ParadoxMods>.instance.dataSource as ParadoxModsDataSource).onAfterActivePlaysetOrModStatusChanged += DoWhenLoaded;
         }
-
+        private bool isLoaded = false;
         private void DoWhenLoaded()
         {
+            if (isLoaded) return;
             log.Info($"Loading patches");
-            DoPatches();
+            if (!DoPatches()) return;
             RegisterModFiles();
+            isLoaded = true;
+            (AssetDatabase<ParadoxMods>.instance.dataSource as ParadoxModsDataSource).onAfterActivePlaysetOrModStatusChanged -= DoWhenLoaded;
         }
 
         private void RegisterModFiles()
@@ -65,27 +69,31 @@ namespace WE_ARMBRP
             WEFontManagementBridge.RegisterModFonts(typeof(Mod).Assembly, fontsDirectory);
         }
 
-        private void DoPatches()
+        private bool DoPatches()
         {
-            DoPatch("BelzontWE", new List<(Type, string)>() {
+            return DoPatch("BelzontWE", [
                     (typeof(WEFontManagementBridge), "FontManagementBridge"),
                     (typeof(WEImageManagementBridge), "ImageManagementBridge"),
                     (typeof(WETemplatesManagementBridge), "TemplatesManagementBridge"),
                     (typeof(WELocalizationBridge), "LocalizationBridge")
-            });
-            DoPatch("AddressesCS2", new List<(Type, string)>() {
+            ]) &&
+            DoPatch("AddressesCS2", [
                     (typeof(ADRRoadMarkerInfoBridge), "RoadMarkerInfoBridge")
-            });
+            ]);
         }
 
-        private void DoPatch(string assemblyName, List<(Type, string)> typesToPatch)
+        private static HashSet<string> registeredAssemblies = [];
+
+        private bool DoPatch(string assemblyName, List<(Type, string)> typesToPatch)
         {
-            var weAsset = AssetDatabase.global.GetAsset(SearchFilter<ExecutableAsset>.ByCondition(asset => asset.isLoaded && asset.name.Equals(assemblyName)));
-            if (weAsset?.assembly is null)
+            if (registeredAssemblies.Contains(assemblyName)) return true;
+            var executable = AssetDatabase.global.GetAsset(SearchFilter<ExecutableAsset>.ByCondition(asset => asset.isLoaded && asset.name.Equals(assemblyName)));
+            if (executable?.assembly is null)
             {
-                throw new Exception($"The module {GetType().Name} requires the mod with dll named '{assemblyName}' to work!");
+                log.Info($"The module {GetType().Name} requires the mod with dll named '{assemblyName}' to work!");
+                return false;
             }
-            var exportedTypes = weAsset.assembly.ExportedTypes;
+            var exportedTypes = executable.assembly.ExportedTypes;
             foreach (var (type, sourceClassName) in typesToPatch)
             {
                 var targetType = exportedTypes.First(x => x.Name == sourceClassName);
@@ -93,9 +101,12 @@ namespace WE_ARMBRP
                 {
                     var srcMethod = targetType.GetMethod(method.Name, allFlags, null, method.GetParameters().Select(x => x.ParameterType).ToArray(), null);
                     if (srcMethod != null) Harmony.ReversePatch(srcMethod, method);
-                    else log.Warn($"Method not found while patching WE: {targetType.FullName} {srcMethod.Name}({string.Join(", ", method.GetParameters().Select(x => $"{x.ParameterType}"))})");
+                    else log.Warn($"Method not found while patching: {targetType.FullName} {srcMethod.Name}({string.Join(", ", method.GetParameters().Select(x => $"{x.ParameterType}"))})");
                 }
             }
+
+            registeredAssemblies.Add(assemblyName);
+            return true;
         }
 
         public void OnDispose()
