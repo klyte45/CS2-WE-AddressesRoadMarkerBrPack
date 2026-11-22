@@ -16,7 +16,7 @@
     <LangVersion>12</LangVersion>
     <IsBelzontCommonsMod>false</IsBelzontCommonsMod>
     <ModId>112968</ModId>
-    <Version>1.0.0.3</Version>
+    <Version>1.0.1.0</Version>
     <GameVersion>1.*</GameVersion>
     <ThumbnailPath>Properties/Thumbnail.png</ThumbnailPath>
     <DisplayName>Addresses Mod Road Marker Brazil Pack</DisplayName>

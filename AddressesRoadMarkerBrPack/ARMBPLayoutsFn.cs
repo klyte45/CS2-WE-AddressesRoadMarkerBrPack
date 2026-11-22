@@ -8,10 +8,12 @@ using System.Collections.Generic;
 using System.Linq;
 using Unity.Entities;
 using Unity.Mathematics;
+using WE_ARMBRP.Psl;
 using Color = UnityEngine.Color;
 
 namespace WE_ARMBRP
 {
+    [ModFormulaCategory("K45::WE_ARMBRP.formulaCategory[layouts]")]
     public static class ARMBPLayoutsFn
     {
         private enum SignClass
@@ -22,6 +24,7 @@ namespace WE_ARMBRP
             Vertical,
         }
 
+        [ModFormula(typeof(string), RequiredUpdateGroups = new uint[] { ArmbrpUpdateGroups.RoadMarkerParams })]
         public static string GetImageName(Entity e)
         {
             ExtractParams(e, out var parameters, out var clazz, out var id);
@@ -71,6 +74,7 @@ namespace WE_ARMBRP
             clazz = (SignClass)((parameters.NumericCustomParam1 & 0xC0) >> 6);
             id = parameters.NumericCustomParam1 & 0x3F;
         }
+        [ModFormula(typeof(float3), RequiredUpdateGroups = new uint[] { ArmbrpUpdateGroups.RoadMarkerParams })]
         public static float3 GetOverallScale(Entity e)
         {
             ExtractParams(e, out var parameters, out var clazz, out var id);
@@ -109,6 +113,7 @@ namespace WE_ARMBRP
             };
         }
 
+        [ModFormula(typeof(SignSettings), RequiredUpdateGroups = new uint[] { ArmbrpUpdateGroups.RoadMarkerParams, ArmbrpUpdateGroups.RoadMarkerSignConfig })]
         public static SignSettings GetSignSettings(Entity e)
         {
             ExtractParams(e, out var parameters, out var clazz, out var id);
@@ -193,12 +198,12 @@ namespace WE_ARMBRP
                       new(new(0.49f, -.04f, 0), .2f, 2.1f, (x, e) => GetHighwayNamingData(x, e).Suffix),
                       new(new(-.28f, .16f, 0), .15f, 6.5f, (x, e) =>
                       {
-                          var split = GetHighwayNamingData(x, e).FullName.Split(" ");
+                          var split = GetHighwayNamingData(x, e).FullName.Split(' ');
                           return string.Join(" ", split.Take(split.Length / 2));
                       }, Color.white),
                       new(new(-.28f, -.08f, 0), .15f, 6.5f, (x, e) =>
                       {
-                          var split = GetHighwayNamingData(x, e).FullName.Split(" ");
+                          var split = GetHighwayNamingData(x, e).FullName.Split(' ');
                           return string.Join(" ", split.Skip(split.Length / 2));
                       }, Color.white)
                       )

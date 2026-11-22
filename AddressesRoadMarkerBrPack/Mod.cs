@@ -1,5 +1,6 @@
 ﻿using BridgeAdr;
 using BridgeWE;
+using WE_ARMBRP.Psl;
 using Colossal;
 using Colossal.Core;
 using Colossal.IO.AssetDatabase;
@@ -32,6 +33,8 @@ namespace WE_ARMBRP
 
             MainThreadDispatcher.RegisterUpdater(DoWhenLoaded);
             MainThreadDispatcher.RegisterUpdater(LoadLocales);
+            updateSystem.UpdateAt<ArmbrpUiUnitSystemObserver>(SystemUpdatePhase.UIUpdate);
+            updateSystem.UpdateAt<ArmbrpRoadMarkerObserver>(SystemUpdatePhase.Modification2B);
             (AssetDatabase<ParadoxMods>.instance.dataSource as ParadoxModsDataSource).onAfterActivePlaysetOrModStatusChanged += DoWhenLoaded;
         }
         private bool isLoaded = false;
@@ -71,15 +74,18 @@ namespace WE_ARMBRP
 
         private bool DoPatches()
         {
-            return DoPatch("BelzontWE", [
+            var ok = DoPatch("BelzontWE", [
                     (typeof(WEFontManagementBridge), "FontManagementBridge"),
                     (typeof(WEImageManagementBridge), "ImageManagementBridge"),
                     (typeof(WETemplatesManagementBridge), "TemplatesManagementBridge"),
-                    (typeof(WELocalizationBridge), "LocalizationBridge")
+                    (typeof(WELocalizationBridge), "LocalizationBridge"),
+                    (typeof(WEUpdateGroupBridge), "UpdateGroupBridge"),
             ]) &&
             DoPatch("AddressesCS2", [
                     (typeof(ADRRoadMarkerInfoBridge), "RoadMarkerInfoBridge")
             ]);
+            if (ok) PslRegistration.Register();
+            return ok;
         }
 
         private static HashSet<string> registeredAssemblies = [];
@@ -162,7 +168,7 @@ namespace WE_ARMBRP
                         }
                         else if (File.Exists(Path.Combine(AdditionalI18nFilesFolder, lang + ".csv")))
                         {
-                            var csvFileEntries = File.ReadAllLines(Path.Combine(AdditionalI18nFilesFolder, lang + ".csv")).Select(x => x.Split("\t")).ToDictionary(x => x[0], x => x.ElementAtOrDefault(1));
+                            var csvFileEntries = File.ReadAllLines(Path.Combine(AdditionalI18nFilesFolder, lang + ".csv")).Select(x => x.Split('\t')).ToDictionary(x => x[0], x => x.ElementAtOrDefault(1));
                             var i18nFile = new MemorySource(csvFileEntries);
                             previouslyLoadedDictionaries.Enqueue((lang, i18nFile));
                             GameManager.instance.localizationManager.AddSource(lang, i18nFile);
@@ -189,12 +195,13 @@ namespace WE_ARMBRP
         {
             return v.Replace("\\n", "\n").Replace("\\t", "\t");
         }
-        private static string RemoveQuotes(string v) => v != null && v.StartsWith("\"") && v.EndsWith("\"") ? v[1..^1].Replace("\"\"", "\"") : v;
+        private static string RemoveQuotes(string v) => v != null && v.StartsWith("\"") && v.EndsWith("\"") ? v.Substring(1, v.Length - 2).Replace("\"\"", "\"") : v;
 
         private void UnloadLocales()
         {
-            while (previouslyLoadedDictionaries.TryDequeue(out var src))
+            while (previouslyLoadedDictionaries.Count > 0)
             {
+                var src = previouslyLoadedDictionaries.Dequeue();
                 GameManager.instance.localizationManager.RemoveSource(src.Item1, src.Item2);
             }
         }
