@@ -4,23 +4,21 @@ namespace WE_ARMBRP.Psl
     {
         public const ushort Namespace = 0xF462;
 
-        public const uint RoadMarkerParams = 0xF4620101u;
+        /// <summary>Foreign — owned by AddressesCS2 (<c>0xF450</c>).</summary>
+        public const uint AdrRoadMarkerParams = 0xF4500101u;
+        /// <summary>Foreign — owned by AddressesCS2 (<c>0xF450</c>).</summary>
+        public const uint AdrHighwayRouteNaming = 0xF4500201u;
+
         public const uint RoadMarkerSignConfig = 0xF4620102u;
-        public const uint HighwayRouteNaming = 0xF4620201u;
         public const uint UiUnitSystem = 0xF4620301u;
 
         public const uint BuildingAddress = 0x00001201u;
         public const uint GameLocale = 0x00000201u;
         public const uint WeFormatCulture = 0x00000202u;
 
-        public static readonly uint[] MarkerDataGroups =
-        [
-            RoadMarkerParams, RoadMarkerSignConfig, HighwayRouteNaming
-        ];
-
         public static readonly uint[] TextContentGroups =
         [
-            RoadMarkerParams, RoadMarkerSignConfig, HighwayRouteNaming,
+            AdrRoadMarkerParams, RoadMarkerSignConfig, AdrHighwayRouteNaming,
             UiUnitSystem, BuildingAddress, GameLocale, WeFormatCulture
         ];
 

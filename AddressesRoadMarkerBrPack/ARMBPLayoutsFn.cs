@@ -24,7 +24,7 @@ namespace WE_ARMBRP
             Vertical,
         }
 
-        [ModFormula(typeof(string), RequiredUpdateGroups = new uint[] { ArmbrpUpdateGroups.RoadMarkerParams })]
+        [ModFormula(typeof(string), RequiredUpdateGroups = new uint[] { ArmbrpUpdateGroups.AdrRoadMarkerParams })]
         public static string GetImageName(Entity e)
         {
             ExtractParams(e, out var parameters, out var clazz, out var id);
@@ -74,7 +74,7 @@ namespace WE_ARMBRP
             clazz = (SignClass)((parameters.NumericCustomParam1 & 0xC0) >> 6);
             id = parameters.NumericCustomParam1 & 0x3F;
         }
-        [ModFormula(typeof(float3), RequiredUpdateGroups = new uint[] { ArmbrpUpdateGroups.RoadMarkerParams })]
+        [ModFormula(typeof(float3), RequiredUpdateGroups = new uint[] { ArmbrpUpdateGroups.AdrRoadMarkerParams })]
         public static float3 GetOverallScale(Entity e)
         {
             ExtractParams(e, out var parameters, out var clazz, out var id);
@@ -113,7 +113,7 @@ namespace WE_ARMBRP
             };
         }
 
-        [ModFormula(typeof(SignSettings), RequiredUpdateGroups = new uint[] { ArmbrpUpdateGroups.RoadMarkerParams, ArmbrpUpdateGroups.RoadMarkerSignConfig })]
+        [ModFormula(typeof(SignSettings), RequiredUpdateGroups = new uint[] { ArmbrpUpdateGroups.AdrRoadMarkerParams, ArmbrpUpdateGroups.RoadMarkerSignConfig })]
         public static SignSettings GetSignSettings(Entity e)
         {
             ExtractParams(e, out var parameters, out var clazz, out var id);

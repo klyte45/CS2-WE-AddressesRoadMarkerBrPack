@@ -34,7 +34,6 @@ namespace WE_ARMBRP
             MainThreadDispatcher.RegisterUpdater(DoWhenLoaded);
             MainThreadDispatcher.RegisterUpdater(LoadLocales);
             updateSystem.UpdateAt<ArmbrpUiUnitSystemObserver>(SystemUpdatePhase.UIUpdate);
-            updateSystem.UpdateAt<ArmbrpRoadMarkerObserver>(SystemUpdatePhase.Modification2B);
             (AssetDatabase<ParadoxMods>.instance.dataSource as ParadoxModsDataSource).onAfterActivePlaysetOrModStatusChanged += DoWhenLoaded;
         }
         private bool isLoaded = false;

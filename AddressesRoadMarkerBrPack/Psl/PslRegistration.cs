@@ -17,9 +17,7 @@ namespace WE_ARMBRP.Psl
                     return;
                 }
 
-                WEUpdateGroupBridge.RegisterUpdateGroup(asm, ArmbrpUpdateGroups.RoadMarkerParams, ArmbrpUpdateGroups.HexKey(ArmbrpUpdateGroups.RoadMarkerParams));
                 WEUpdateGroupBridge.RegisterUpdateGroup(asm, ArmbrpUpdateGroups.RoadMarkerSignConfig, ArmbrpUpdateGroups.HexKey(ArmbrpUpdateGroups.RoadMarkerSignConfig));
-                WEUpdateGroupBridge.RegisterUpdateGroup(asm, ArmbrpUpdateGroups.HighwayRouteNaming, ArmbrpUpdateGroups.HexKey(ArmbrpUpdateGroups.HighwayRouteNaming));
                 WEUpdateGroupBridge.RegisterUpdateGroup(asm, ArmbrpUpdateGroups.UiUnitSystem, ArmbrpUpdateGroups.HexKey(ArmbrpUpdateGroups.UiUnitSystem));
 
                 RegisterFormulas(asm);
@@ -37,16 +35,6 @@ namespace WE_ARMBRP.Psl
         public static void Refresh(params uint[] groups)
         {
             try { WEUpdateGroupBridge.RefreshGroup(groups); }
-            catch (NotImplementedException) { /* WE too old */ }
-        }
-
-        public static void RefreshMarkerData(Unity.Entities.Entity subject)
-        {
-            try
-            {
-                WEUpdateGroupBridge.RefreshGroup(subject, ArmbrpUpdateGroups.RoadMarkerParams, ArmbrpUpdateGroups.RoadMarkerSignConfig);
-                WEUpdateGroupBridge.RefreshGroup(ArmbrpUpdateGroups.HighwayRouteNaming);
-            }
             catch (NotImplementedException) { /* WE too old */ }
         }
 
